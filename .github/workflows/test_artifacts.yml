@@ -27,7 +27,11 @@ on:
         type: string
         default: ""
       test_scope:
-        description: "Run all tests, per-family tests, or tests of generic artifacts."
+        description: >-
+          Run all tests, per-family tests, or tests of generic artifacts.
+          For generic scope, leave `amdgpu_families`, `amdgpu_targets`, and
+          `test_runs_on` empty. Use `test_runs_on_cpu` to select the CPU runner.
+          Leave `sanity_check_only_for_family` disabled.
         type: choice
         options: [all, family, generic]
         default: all
