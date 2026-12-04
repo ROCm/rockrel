@@ -6,10 +6,10 @@ name: Multi-Arch Release Linux JAX Wheels
 on:
   workflow_dispatch:
     inputs:
-      test_amdgpu_family:
-        description: "GPU family to use for JAX tests; empty means skip tests."
+      test_amdgpu_families:
+        description: "GPU families to use for JAX tests"
         type: string
-        default: ""
+        default: "gfx94X-dcgpu,gfx950-dcgpu"
       release_type:
         description: 'Release type: "dev", "dev-bkc", "nightly", "nightly-bkc", or "prerelease".'
         type: choice
@@ -75,7 +75,7 @@ jobs:
       id-token: write
     secrets: inherit # zizmor: ignore[secrets-inherit]
     with:
-      test_amdgpu_family: ${{ inputs.test_amdgpu_family }}
+      test_amdgpu_families: ${{ inputs.test_amdgpu_families }}
       release_type: ${{ inputs.release_type }}
       rocm_version: ${{ inputs.rocm_version }}
       rocm_package_find_links_url: ${{ inputs.rocm_package_find_links_url }}
