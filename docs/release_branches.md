@@ -14,6 +14,9 @@ Table of contents:
     * [(BKC only) Set the version base date in TheRock](#bkc-only-set-the-version-base-date-in-therock)
     * [Pin workflow files in rockrel](#pin-workflow-files-in-rockrel)
     * [Pin workflow files in component repositories](#pin-workflow-files-in-component-repositories)
+* [Working on release branches](#working-on-release-branches)
+  * [Types of contributions accepted on release branches](#types-of-contributions-accepted-on-release-branches)
+  * [The release cherry-pick process](#the-release-cherry-pick-process)
 
 ## About release branches
 
@@ -412,22 +415,37 @@ work_ that misses a branch cut must wait until the next release.
 > * Flipping a recently enabled feature [flag] from `ON` back to `OFF` can be
 >   safer than trying to fix issues in the feature.
 
-### Creating cherry-pick proposals
+### The release cherry-pick process
 
-* (skip for BKC) AIRDEL JIRA from template
-* follow https://github.com/ROCm/TheRock/blob/main/docs/development/cherry_picking_to_release_branches.md
-* bump the submodule (follow -docs link-)
+The cherry-pick process for a release branch in a repository like
+https://github.com/ROCm/rocm-systems involves a few steps.
 
-### Review process for release branches
+Project contributors seeking cherry-picks should:
 
+1. Seek approval for the cherry-pick(s).
+    * For standard ROCm releases, AMD employees should follow the steps at
+      http://u.amd.com/rocm-release-cherry-pick-process. This involves creating
+      a Jira issue in the AIRDEL space.
+    * For BKC releases, there are dedicated chat channels for discussion.
+2. Create and send a PR for review.
+    * The [cherry_picking_to_release_branches](https://github.com/ROCm/TheRock/blob/main/docs/development/cherry_picking_to_release_branches.md)
+      automation in TheRock can help with this.
+3. Acquire reviews on the cherry-pick pull request:
+    1. A tech lead for the project area, i.e. the original author/reviewer
+    2. [ROCm@rocm-releases-rm](https://github.com/orgs/ROCm/teams/rocm-releases-rm) (Release Management)
+    3. [ROCm@rocm-releases-devops](https://github.com/orgs/ROCm/teams/rocm-releases-devops) (DevOps)
 
+> [!NOTE]
+> See also the
+> [Release branch protections and policies](#release-branch-protections-and-policies)
+> section above.
 
-TODO
+Then afterwards, release engineers should:
 
-* types of changes
-  * cherry-picks
-    * automation to create
-  * backports
-  * other release-branch specific changes
-* approval, CI, and merge
-* submodule bump process
+1. Merge the cherry-pick PR once ready.
+2. Update the corresponding git submodule(s) in a batch via "bump PRs",
+   typically created via TheRock's
+   [bump_submodules.yml](https://github.com/ROCm/TheRock/actions/workflows/bump_submodules.yml).
+
+Finally, the next release build triggered from https://github.com/ROCm/rockrel
+will include all changes using the updated release branches.
