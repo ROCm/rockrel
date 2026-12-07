@@ -25,8 +25,17 @@ These release branches are used to
 1. Configure the CI/CD workflows where behavior should differ from mainline builds
 
 > [!NOTE]
-> Regular nightly releases run off the unmodified `main` branches of TheRock and
+> Standard nightly releases run off the unmodified `main` branches of TheRock and
 > this rockrel repository.
+
+### Release branch types
+
+Current release branch types include:
+
+Release type | Description | Configurations included
+-- | -- | --
+Standard | The default release type | Full set of supported gfx targets, platforms, and frameworks
+BKC | "Best Known Configuration" accelerated releases | A **limited** set of targets, platforms, and frameworks<br>(Currently: Linux gfx125X just ROCm + PyTorch packages)
 
 ### Release branch naming
 
@@ -44,10 +53,39 @@ The text after that prefix will depend on the release type and version used. See
 
 ### Release branch protections and policies
 
-Release branches are protected by
-[GitHub branch protection rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets).
-The specific policies differ depending on the release type, but in general we
-enforce required code review by release managers and engineers, not just project developers.
+Release branches are protected by different
+[GitHub branch protection rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
+than normal development branches.
+
+Pull requests to release branches require review by team members from both:
+1. [ROCm@rocm-releases-rm](https://github.com/orgs/ROCm/teams/rocm-releases-rm) (Release Management)
+2. [ROCm@rocm-releases-devops](https://github.com/orgs/ROCm/teams/rocm-releases-devops) (DevOps)
+
+Status checks such as CI build and test jobs which are
+["required checks"](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging)
+on default branches are *not* required on release branches as we expect most
+changes to release branches to be either
+1. Routine branch setup commits
+1. Clean cherry-pick commits which have been tested at multiple points already
+
+> [!TIP]
+> Test events for commits during regular development:
+>
+> Description | Repository (example) | Triggering event | Has required checks?
+> -- | -- | -- | --
+> Original PR presubmit | rocm-systems | `pull_request` | Yes
+> Original PR postsubmit | rocm-systems | `push` | -
+> Submodule bump PR presubmit | TheRock | `pull_request` | No (checked carefully)
+> Submodule bump PR | TheRock | `push` | -
+> Nightly release | rockrel | `schedule` | -
+>
+> Test events for cherry-picks:
+>
+> Description | Repository (example) | Triggering event | Has required checks?
+> -- | -- | -- | --
+> Cherry-pick PR presubmit | rocm-systems | `pull_request` | No
+> Cherry-pick PR postsubmit | rocm-systems | `push` (* not for BKC) | -
+> Triggered release | rockrel | `workflow_dispatch` | -
 
 ### Repositories in scope for release branching
 
@@ -213,7 +251,7 @@ To branch from the nightly release with ROCm version `10.1.0a20260811`:
 
     # Run from TheRock/
     BRANCH_NAME="release/bkc/therock-10.1-20260811"
-    bash ../rockrel/scripts/create_release_branches.sh release/bkc/therock-10.1-20260811
+    bash ../rockrel/scripts/create_release_branches.sh ${BRANCH_NAME}
     ```
 
     You'll then also need to create the branch in this rockrel repository,
@@ -340,3 +378,15 @@ Make these edits then send pull requests for review.
 > [!NOTE]
 > Once branch creation is more automated _and workflows stabilize_, we could
 > skip pull requests for these CI setup commits.
+
+## Working on release branches
+
+TODO
+
+* types of changes
+  * cherry-picks
+    * automation to create
+  * backports
+  * other release-branch specific changes
+* approval, CI, and merge
+* submodule bump process
