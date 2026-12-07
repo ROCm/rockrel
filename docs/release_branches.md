@@ -381,6 +381,47 @@ Make these edits then send pull requests for review.
 
 ## Working on release branches
 
+After a release branch has been [created](#creating-release-branches) ("cut")
+and [initialized](#initializing-release-branches), it is considered
+"open" and can be used to trigger release builds. Until the release branch is
+"closed" at the end of a release cycle it can accept commits, typically
+cherry-picks, which will be included in release builds on top of the base
+branch state that was snapshotted from the default branch.
+
+### Types of contributions accepted on release branches
+
+The majority of changes should be committed to the default development branch
+after which they will be picked up by future releases naturally.
+
+Commits on release branches are typically limited to:
+* Infrastructure CI/CD changes related to the release branch itself
+* Cherry-picks of critical bug fixes from a default branch
+* Backports of critical bug fixes from a default branch where cherry-picks have
+  conflicts
+
+Outside of exceptional cases, release schedules are locked and _feature
+work_ that misses a branch cut must wait until the next release.
+
+> [!IMPORTANT]
+> Code changes on release branches should be as narrow in scope and low risk as
+> possible.
+>
+> * Commits which have already been included in a nightly release are safer
+>   than those which have not yet.
+> * Clean reverts of known-buggy code are easier to review than fix attempts.
+> * Flipping a recently enabled feature [flag] from `ON` back to `OFF` can be
+>   safer than trying to fix issues in the feature.
+
+### Creating cherry-pick proposals
+
+* (skip for BKC) AIRDEL JIRA from template
+* follow https://github.com/ROCm/TheRock/blob/main/docs/development/cherry_picking_to_release_branches.md
+* bump the submodule (follow -docs link-)
+
+### Review process for release branches
+
+
+
 TODO
 
 * types of changes
