@@ -3,6 +3,7 @@
 Table of contents:
 
 * [About release branches](#about-release-branches)
+  * [Release branch types](#release-branch-types)
   * [Release branch naming](#release-branch-naming)
   * [Release branch protections and policies](#release-branch-protections-and-policies)
   * [Repositories in scope for release branching](#repositories-in-scope-for-release-branching)
@@ -79,7 +80,7 @@ changes to release branches to be either
 > Original PR presubmit | rocm-systems | `pull_request` | Yes
 > Original PR postsubmit | rocm-systems | `push` | -
 > Submodule bump PR presubmit | TheRock | `pull_request` | No (checked carefully)
-> Submodule bump PR | TheRock | `push` | -
+> Submodule bump PR postsubmit | TheRock | `push` | -
 > Nightly release | rockrel | `schedule` | -
 >
 > Test events for cherry-picks:
@@ -445,7 +446,8 @@ Then afterwards, release engineers should:
 1. Merge the cherry-pick PR once ready.
 2. Update the corresponding git submodule(s) in a batch via "bump PRs",
    typically created via TheRock's
-   [bump_submodules.yml](https://github.com/ROCm/TheRock/actions/workflows/bump_submodules.yml).
+   [bump_submodules.yml](https://github.com/ROCm/TheRock/actions/workflows/bump_submodules.yml)
+   and then merged after spot checking the CI results.
 
 Finally, the next release build triggered from https://github.com/ROCm/rockrel
 will include all changes using the updated release branches.
