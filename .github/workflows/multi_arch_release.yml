@@ -35,10 +35,6 @@ on:
         description: 'Windows GPU families. "all" = all, "none" = skip Windows.'
         type: string
         default: "all"
-      ref:
-        description: "TheRock branch, tag, or SHA. Empty = default branch."
-        type: string
-        default: ""
       # Enable Quartz release-lineage tracking. When on, TheRock propagates this
       # run's id to every triggered workflow as quartz_tracking_id, formatted as
       # "<github.run_id>;<release_type>". Scheduled nightly runs always enable it.
@@ -86,7 +82,18 @@ jobs:
       windows_amdgpu_families: ${{ inputs.windows_amdgpu_families || 'all' }}
       run_full_pytorch_tests: ${{ github.event_name == 'schedule' || inputs.release_type == 'prerelease' }}
       repository: "ROCm/TheRock"
-      ref: ${{ inputs.ref || '' }}
+      # Use the same branch name in rockrel and TheRock for source checkout:
+      #   * 'schedule' uses 'main' (the default branch in both repositories).
+      #   * 'workflow_dispatch' uses the selected rockrel branch name, which
+      #     must have a matching branch in TheRock.
+      #
+      # The uses: reference above separately selects TheRock's workflow code;
+      # release branch setup must point it at the matching release branch.
+      # See docs/release_branches.md#pin-workflow-files-in-rockrel.
+      #
+      # Code in TheRock's "setup" job resolves this ref to a complete SHA for
+      # downstream workflow runs (for example test_artifacts.yml).
+      ref: ${{ github.ref }}
       enable_quartz_tracking: ${{ github.event_name == 'schedule' || inputs.enable_quartz_tracking }}
     permissions:
       contents: write
