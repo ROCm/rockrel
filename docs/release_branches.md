@@ -18,6 +18,8 @@ Table of contents:
 * [Working on release branches](#working-on-release-branches)
   * [Types of contributions accepted on release branches](#types-of-contributions-accepted-on-release-branches)
   * [The release cherry-pick process](#the-release-cherry-pick-process)
+    * [Viewing pull requests targeting release branches](#viewing-pull-requests-targeting-release-branches)
+    * [Example cherry-pick pull requests for reference](#example-cherry-pick-pull-requests-for-reference)
 
 ## About release branches
 
@@ -67,10 +69,13 @@ Pull requests to release branches require review by team members from both:
 
 Status checks such as CI build and test jobs which are
 ["required checks"](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging)
-on default branches are *not* required on release branches as we expect most
-changes to release branches to be either
+on default branches are *not* enforced as required on release branches as we expect
+most changes to release branches to be either:
 1. Routine branch setup commits
 1. Clean cherry-pick commits which have been tested at multiple points already
+
+CI jobs *are* expected to pass though, and their results should be reviewed
+carefully.
 
 > [!TIP]
 > Test events for commits during regular development:
@@ -399,9 +404,42 @@ after which they will be picked up by future releases naturally.
 
 Commits on release branches are typically limited to:
 * Infrastructure CI/CD changes related to the release branch itself
+  ```mermaid
+  gitGraph
+      commit id: "Initial commit"
+      commit id: "Branch cut"
+      branch release
+      commit id: "Pin release workflows"
+      checkout main
+      commit id: "Continued development"
+  ```
 * Cherry-picks of critical bug fixes from a default branch
+  ```mermaid
+  gitGraph
+      commit id: "Initial commit"
+      commit id: "Bug introduced"
+      commit id: "Other changes"
+      commit id: "Branch cut"
+      branch release
+      checkout main
+      commit id: "More development"
+      commit id: "Revert buggy commit"
+      checkout release
+      cherry-pick id: "Revert buggy commit"
+  ```
 * Backports of critical bug fixes from a default branch where cherry-picks have
   conflicts
+  ```mermaid
+  gitGraph
+      commit id: "Bug introduced"
+      commit id: "Branch cut"
+      branch release
+      checkout main
+      commit id: "Refactor affected code"
+      commit id: "Fix bug"
+      checkout release
+      commit id: "Backport fix (resolve conflicts)"
+  ```
 
 Outside of exceptional cases, release schedules are locked and _feature
 work_ that misses a branch cut must wait until the next release.
@@ -451,3 +489,40 @@ Then afterwards, release engineers should:
 
 Finally, the next release build triggered from https://github.com/ROCm/rockrel
 will include all changes using the updated release branches.
+
+#### Viewing pull requests targeting release branches
+
+> [!TIP]
+> Pull requests targeting release branches can be found via search queries
+> checking the `base:` of a pull request.
+
+For all release branches, use `base:release/therock-` or
+`base:release/bkc/therock-`:
+
+Repository | Description | Search query | Link
+-- | -- | -- | --
+rocm-systems | All standard release branch PRs | `base:release/therock-` | [link to PRs](https://github.com/ROCm/rocm-systems/pulls?q=is%3Apr+base%3Arelease%2Ftherock-)
+rocm-libraries | All standard release branch PRs | `base:release/therock-` | [link to PRs](https://github.com/ROCm/rocm-libraries/pulls?q=is%3Apr+base%3Arelease%2Ftherock-)
+| | |
+rocm-systems | All BKC release branch PRs | `base:release/bkc/therock-` | [link to PRs](https://github.com/ROCm/rocm-systems/pulls?q=is%3Apr+base%3Arelease%2Fbkc%2Ftherock-)
+rocm-libraries | All BKC release branch PRs | `base:release/bkc/therock-` | [link to PRs](https://github.com/ROCm/rocm-libraries/pulls?q=is%3Apr+base%3Arelease%2Fbkc%2Ftherock-)
+
+For specific release branches, use the full branch name like
+`base:release/therock-10.2`:
+
+Repository | Description | Search query | Link
+-- | -- | -- | --
+rocm-systems | All ROCm `10.2` PRs | `base:release/therock-10.2` | [link to PRs](https://github.com/ROCm/rocm-systems/pulls?q=is%3Apr+base%3Arelease%2Ftherock-10.2)
+rocm-systems | All *open* ROCm `10.2` PRs | `base:release/therock-10.2 is:open` | [link to PRs](https://github.com/ROCm/rocm-systems/pulls?q=is%3Apr+base%3Arelease%2Ftherock-10.2+is%3Aopen)
+
+<!-- TODO: create a GitHub project with automations to search across repositories by release? -->
+
+#### Example cherry-pick pull requests for reference
+
+Here is an example of a cherry-pick to a BKC release:
+
+Description | Repository | Branch | PR link
+-- | -- | -- | --
+Original PR | rocm-systems | `develop` | [rocm-systems#16561](https://github.com/ROCm/rocm-systems/pull/16561)
+Cherry-pick PR | rocm-systems | `release/bkc/therock-10.3-20261117` | [rocm-systems#17102](https://github.com/ROCm/rocm-systems/pull/17102)
+Submodule bump | TheRock | `release/bkc/therock-10.3-20261117` | [TheRock#10382](https://github.com/ROCm/TheRock/pull/10382)

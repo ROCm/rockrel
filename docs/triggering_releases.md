@@ -4,6 +4,7 @@ Table of contents:
 
 * [About release triggering](#about-release-triggering)
   * [Permissions for triggering releases](#permissions-for-triggering-releases)
+  * [Re-running release workflow runs](#re-running-release-workflow-runs)
 * [Triggering for each release type](#triggering-for-each-release-type)
   * [Triggering release type 'dev'](#triggering-release-type-dev)
   * [Triggering release type 'nightly'](#triggering-release-type-nightly)
@@ -34,6 +35,40 @@ These workflows then trigger downstream ROCm tests:
 Developers with write access to https://github.com/ROCm/TheRock may trigger
 'dev' releases there. Other release types can only be triggered here in
 https://github.com/ROCm/rockrel using separate permissions.
+
+### Re-running release workflow runs
+
+> [!CAUTION]
+> Old release workflow runs are generally **not safe** to re-run.
+>
+> Treat releases as **immutable** once published.
+
+When a release workflow is re-run it **overwrites** files in release buckets.
+This occurs because:
+1. Releases use versions (see
+   [versioning.md](https://github.com/ROCm/TheRock/blob/main/docs/packaging/versioning.md))
+   with static versions like `X.Y.Z.aYYYYMMDD` that do _not_ also contain a
+   dynamic "build id" component (note how this also limits us to one "nightly"
+   release per day).
+2. Workflows first upload to a run-id scoped "workflow outputs" folder
+   (see
+   [workflow_outputs.md](https://github.com/ROCm/TheRock/blob/main/docs/development/workflow_outputs.md))
+   location in one of the `*-artifacts` s3 buckets (see
+   [s3_buckets.md](https://github.com/ROCm/TheRock/blob/main/docs/development/s3_buckets.md)).
+3. Workflows then copy to the common release stream buckets
+   (e.g. `therock-nightly-packages`).
+
+While *most* of the core release jobs use fixed commits and would produce
+*similar* (if not identical) artifacts on a re-run, framework package builds
+(notably PyTorch and JAX) may use floating references that drift over time,
+see [TheRock#1236](https://github.com/ROCm/TheRock/issues/1236). Re-running an
+old release could pick up new commits and then publish _different packages with
+the same version_.
+
+> [!NOTE]
+> If a build job for a "nightly" release workflow run fails due to flaky code
+> or infrastructure, retrying failed jobs is acceptable within hours-days of the
+> failure to complete the build, but keep the overwriting behavior in mind.
 
 ## Triggering for each release type
 
@@ -68,12 +103,13 @@ https://github.com/ROCm/TheRock/tree/main.
 > The 'nightly' release type is only expected to be triggered by these
 > scheduled runs.
 >
-> Package versions used for nightly releases use the current date (see
-> https://github.com/ROCm/TheRock/blob/main/docs/packaging/versioning.md), so
-> manually triggered releases risk overwriting the previous build.
+> Under exceptional circumstances a 'nightly' release may be triggered manually.
+> For example, if the regularly scheduled build fails due to a GitHub outage or
+> a build break, a new release may be triggered manually in the window between
+> detection and the next regularly scheduled nightly.
 >
-> If a build job for a nightly release workflow run fails, retrying failed
-> jobs is acceptable, but keep the overwriting behavior in mind.
+> Nightly releases are *always* triggered **from the default branch** even in
+> such cases.
 
 ### Triggering release type 'nightly-bkc'
 
