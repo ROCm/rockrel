@@ -57,11 +57,17 @@ run-name: >-
   | Linux: ${{ inputs.linux_amdgpu_families || 'all' }}
 
 jobs:
+  release_gate:
+    uses: ./.github/workflows/release_environment_gate.yml
+    with:
+      release_type: ${{ inputs.release_type || 'nightly' }}
+
   release:
+    needs: release_gate
     uses: ROCm/TheRock/.github/workflows/multi_arch_release_asan.yml@main
     secrets: inherit # zizmor: ignore[secrets-inherit]
     with:
-      release_type: ${{ inputs.release_type || 'nightly' }}
+      release_type: ${{ needs.release_gate.outputs.release_type }}
       prerelease_version: ${{ inputs.prerelease_version || '' }}
       linux_amdgpu_families: ${{ inputs.linux_amdgpu_families || 'all' }}
       run_full_pytorch_tests: ${{ inputs.run_full_pytorch_tests || github.event_name == 'schedule' }}
