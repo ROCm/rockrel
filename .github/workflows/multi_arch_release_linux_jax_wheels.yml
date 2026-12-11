@@ -10,6 +10,10 @@ on:
         description: "GPU family to use for JAX tests; empty means skip tests."
         type: string
         default: ""
+      xla_test_amdgpu_family:
+        description: "GPU family to use for XLA tests; empty means skip them. Only 'gfx950-dcgpu' is supported today."
+        type: string
+        default: ""
       release_type:
         description: 'Release type: "dev", "dev-bkc", "nightly", "nightly-bkc", or "prerelease".'
         type: choice
@@ -83,6 +87,7 @@ jobs:
     secrets: inherit # zizmor: ignore[secrets-inherit]
     with:
       test_amdgpu_family: ${{ inputs.test_amdgpu_family }}
+      xla_test_amdgpu_family: ${{ inputs.xla_test_amdgpu_family }}
       release_type: ${{ needs.release_gate.outputs.release_type }}
       rocm_version: ${{ inputs.rocm_version }}
       rocm_package_find_links_url: ${{ inputs.rocm_package_find_links_url }}
