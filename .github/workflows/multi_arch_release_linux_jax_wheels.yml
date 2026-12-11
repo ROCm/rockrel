@@ -89,7 +89,6 @@ jobs:
       test_amdgpu_family: ${{ inputs.test_amdgpu_family }}
       xla_test_amdgpu_family: ${{ inputs.xla_test_amdgpu_family }}
       release_type: ${{ needs.release_gate.outputs.release_type }}
-
       rocm_version: ${{ inputs.rocm_version }}
       rocm_package_find_links_url: ${{ inputs.rocm_package_find_links_url }}
       repository: ${{ inputs.repository || 'ROCm/TheRock' }}
