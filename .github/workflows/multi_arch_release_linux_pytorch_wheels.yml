@@ -78,7 +78,13 @@ permissions:
 run-name: Multi-Arch Release Linux PyTorch Wheels (${{ inputs.amdgpu_families }}, ${{ inputs.release_type }}, ${{ inputs.rocm_version }}, torch ${{ inputs.pytorch_git_refs }})
 
 jobs:
+  release_gate:
+    uses: ./.github/workflows/release_environment_gate.yml
+    with:
+      release_type: ${{ inputs.release_type }}
+
   notify_quartz_start:
+    needs: release_gate
     name: "Quartz - started - release PyTorch wheels (rockrel)"
     if: ${{ vars.NOTIFY_QUARTZ_ENABLED == 'true' }}
     runs-on: ubuntu-24.04
@@ -94,6 +100,7 @@ jobs:
           gh_app_private_key: ${{ secrets.GH_APP_HAULY_PRIVATE_KEY }}
 
   release:
+    needs: release_gate
     uses: ROCm/TheRock/.github/workflows/multi_arch_release_linux_pytorch_wheels.yml@main
     permissions:
       id-token: write
@@ -105,7 +112,7 @@ jobs:
       rocm_version: ${{ inputs.rocm_version }}
       rocm_package_find_links_url: ${{ inputs.rocm_package_find_links_url }}
       build_variant: ${{ inputs.build_variant }}
-      release_type: ${{ inputs.release_type }}
+      release_type: ${{ needs.release_gate.outputs.release_type }}
       cache_type: ${{ inputs.cache_type }}
       run_full_pytorch_tests: ${{ inputs.run_full_pytorch_tests }}
       repository: "ROCm/TheRock"
@@ -117,7 +124,9 @@ jobs:
 
   notify_quartz_completed:
     name: "Quartz - completed - release PyTorch wheels (rockrel)"
-    if: ${{ always() && vars.NOTIFY_QUARTZ_ENABLED == 'true' }}
+    if: >-
+      ${{ always() && vars.NOTIFY_QUARTZ_ENABLED == 'true' &&
+          needs.release.result != 'skipped' }}
     needs: [release]
     runs-on: ubuntu-24.04
     timeout-minutes: 10

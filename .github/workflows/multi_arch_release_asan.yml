@@ -31,10 +31,6 @@ on:
         description: 'Linux GPU families. "all" = all, "none" = skip Linux.'
         type: string
         default: "all"
-      ref:
-        description: "TheRock branch, tag, or SHA. Empty = default branch."
-        type: string
-        default: ""
       run_full_pytorch_tests:
         description: "Run full PyTorch tests after scheduled nightly Linux PyTorch wheel builds complete."
         type: boolean
@@ -61,18 +57,35 @@ run-name: >-
   | Linux: ${{ inputs.linux_amdgpu_families || 'all' }}
 
 jobs:
+  release_gate:
+    uses: ./.github/workflows/release_environment_gate.yml
+    with:
+      release_type: ${{ inputs.release_type || 'nightly' }}
+
   release:
+    needs: release_gate
     uses: ROCm/TheRock/.github/workflows/multi_arch_release_asan.yml@main
     secrets: inherit # zizmor: ignore[secrets-inherit]
     with:
-      release_type: ${{ inputs.release_type || 'nightly' }}
+      release_type: ${{ needs.release_gate.outputs.release_type }}
       prerelease_version: ${{ inputs.prerelease_version || '' }}
       linux_amdgpu_families: ${{ inputs.linux_amdgpu_families || 'all' }}
       run_full_pytorch_tests: ${{ inputs.run_full_pytorch_tests || github.event_name == 'schedule' }}
       build_pytorch: ${{ inputs.build_pytorch || github.event_name == 'schedule' }}
       python_version: ${{ inputs.python_version || '' }}
       repository: "ROCm/TheRock"
-      ref: ${{ inputs.ref || '' }}
+      # Use the same branch name in rockrel and TheRock for source checkout:
+      #   * 'schedule' uses 'main' (the default branch in both repositories).
+      #   * 'workflow_dispatch' uses the selected rockrel branch name, which
+      #     must have a matching branch in TheRock.
+      #
+      # The uses: reference above separately selects TheRock's workflow code;
+      # release branch setup must point it at the matching release branch.
+      # See docs/release_branches.md#pin-workflow-files-in-rockrel.
+      #
+      # Code in TheRock's "setup" job resolves this ref to a complete SHA for
+      # downstream workflow runs (for example test_artifacts.yml).
+      ref: ${{ github.ref }}
     permissions:
       contents: read
       actions: write

@@ -26,6 +26,12 @@ on:
         type: string
         required: true
         default: "https://nightly.repo.amd.com/rocm/whl-next/"
+      rocm_package_index_url:
+        description: >-
+          Optional ROCm package index for use with --extra-index-url, for when
+          the torch wheel pins a ROCm version that package_index_url lacks.
+        type: string
+        default: ""
       python_version:
         type: string
         required: true
@@ -91,6 +97,7 @@ jobs:
       test_runs_on: ${{ inputs.test_runs_on }}
       test_runs_on_multi_gpu: ${{ inputs.test_runs_on_multi_gpu }}
       package_index_url: ${{ inputs.package_index_url }}
+      rocm_package_index_url: ${{ inputs.rocm_package_index_url }}
       python_version: ${{ inputs.python_version }}
       torch_version: ${{ inputs.torch_version }}
       pytorch_git_ref: ${{ inputs.pytorch_git_ref }}

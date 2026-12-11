@@ -35,10 +35,6 @@ on:
         description: 'Windows GPU families. "all" = all, "none" = skip Windows.'
         type: string
         default: "all"
-      ref:
-        description: "TheRock branch, tag, or SHA. Empty = default branch."
-        type: string
-        default: ""
       # Enable Quartz release-lineage tracking. When on, TheRock propagates this
       # run's id to every triggered workflow as quartz_tracking_id, formatted as
       # "<github.run_id>;<release_type>". Scheduled nightly runs always enable it.
@@ -61,7 +57,13 @@ run-name: >-
   | Windows: ${{ inputs.windows_amdgpu_families || 'all' }}
 
 jobs:
+  release_gate:
+    uses: ./.github/workflows/release_environment_gate.yml
+    with:
+      release_type: ${{ inputs.release_type || 'nightly' }}
+
   notify_quartz_start:
+    needs: release_gate
     name: "Quartz - started - release (rockrel)"
     if: ${{ vars.NOTIFY_QUARTZ_ENABLED == 'true' }}
     runs-on: ubuntu-24.04
@@ -77,16 +79,28 @@ jobs:
           gh_app_private_key: ${{ secrets.GH_APP_HAULY_PRIVATE_KEY }}
 
   release:
+    needs: release_gate
     uses: ROCm/TheRock/.github/workflows/multi_arch_release.yml@main
     secrets: inherit # zizmor: ignore[secrets-inherit]
     with:
-      release_type: ${{ inputs.release_type || 'nightly' }}
+      release_type: ${{ needs.release_gate.outputs.release_type }}
       prerelease_version: ${{ inputs.prerelease_version || '' }}
       linux_amdgpu_families: ${{ inputs.linux_amdgpu_families || 'all' }}
       windows_amdgpu_families: ${{ inputs.windows_amdgpu_families || 'all' }}
       run_full_pytorch_tests: ${{ github.event_name == 'schedule' || inputs.release_type == 'prerelease' }}
       repository: "ROCm/TheRock"
-      ref: ${{ inputs.ref || '' }}
+      # Use the same branch name in rockrel and TheRock for source checkout:
+      #   * 'schedule' uses 'main' (the default branch in both repositories).
+      #   * 'workflow_dispatch' uses the selected rockrel branch name, which
+      #     must have a matching branch in TheRock.
+      #
+      # The uses: reference above separately selects TheRock's workflow code;
+      # release branch setup must point it at the matching release branch.
+      # See docs/release_branches.md#pin-workflow-files-in-rockrel.
+      #
+      # Code in TheRock's "setup" job resolves this ref to a complete SHA for
+      # downstream workflow runs (for example test_artifacts.yml).
+      ref: ${{ github.ref }}
       enable_quartz_tracking: ${{ github.event_name == 'schedule' || inputs.enable_quartz_tracking }}
     permissions:
       contents: write
@@ -95,7 +109,9 @@ jobs:
 
   notify_quartz_completed:
     name: "Quartz - completed - release (rockrel)"
-    if: ${{ always() && vars.NOTIFY_QUARTZ_ENABLED == 'true' }}
+    if: >-
+      ${{ always() && vars.NOTIFY_QUARTZ_ENABLED == 'true' &&
+          needs.release.result != 'skipped' }}
     needs: [release]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
