@@ -1,0 +1,30 @@
+# Copyright Advanced Micro Devices, Inc.
+# SPDX-License-Identifier: MIT
+
+name: Nightly TSAN
+
+# Land TheRock's TSAN build, test execution, and CI workflows before this caller.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 01 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tsan:
+    uses: ROCm/TheRock/.github/workflows/multi_arch_ci_tsan.yml@main
+    with:
+      repository: ROCm/TheRock
+      ref: main
+      linux_amdgpu_families: gfx94X
+      linux_test_labels: test_filter:comprehensive
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
