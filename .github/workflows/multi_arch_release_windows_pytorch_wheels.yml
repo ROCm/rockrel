@@ -91,7 +91,7 @@ jobs:
 
   release:
     needs: release_gate
-    uses: ROCm/TheRock/.github/workflows/multi_arch_release_windows_pytorch_wheels.yml@main
+    uses: ROCm/TheRock/.github/workflows/multi_arch_release_windows_pytorch_wheels.yml@release/bkc/therock-10.4-20261215
     permissions:
       id-token: write
       contents: read

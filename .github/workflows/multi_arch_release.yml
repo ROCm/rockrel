@@ -80,7 +80,7 @@ jobs:
 
   release:
     needs: release_gate
-    uses: ROCm/TheRock/.github/workflows/multi_arch_release.yml@main
+    uses: ROCm/TheRock/.github/workflows/multi_arch_release.yml@release/bkc/therock-10.4-20261215
     secrets: inherit # zizmor: ignore[secrets-inherit]
     with:
       release_type: ${{ needs.release_gate.outputs.release_type }}
