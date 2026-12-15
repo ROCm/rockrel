@@ -48,7 +48,7 @@ This occurs because:
 1. Releases use versions (see
    [versioning.md](https://github.com/ROCm/TheRock/blob/main/docs/packaging/versioning.md))
    with static versions like `X.Y.Z.aYYYYMMDD` that do _not_ also contain a
-   dynamic "build id" component (note how this also limits us to one "nightly"
+   dynamic "build id" component (this also limits us to one "nightly"
    release per day).
 2. Workflows first upload to a run-id scoped "workflow outputs" folder
    (see
@@ -128,7 +128,6 @@ As of 2026-12, BKC releases trigger:
     `prerelease_version` | (empty)
     `linux_amdgpu_families` | `gfx125x`
     `windows_amdgpu_families` | `none`
-    `ref` | `release/bkc/therock-...` (TheRock release branch)
 * (No other workflows triggered directly)
 
 ### Triggering release type 'prerelease'
@@ -149,7 +148,6 @@ Prereleases trigger:
     `prerelease_version` | `0`, `1`, `2`, etc.
     `linux_amdgpu_families` | (full list from current supported set)
     `windows_amdgpu_families` | (full list from current supported set)
-    `ref` | `release/therock-...` (TheRock release branch, matching name)
 * [`multi_arch_release_asan.yml`](https://github.com/ROCm/rockrel/actions/workflows/multi_arch_release_asan.yml):
 
     Input | Value for prerelease ASan build
@@ -158,4 +156,8 @@ Prereleases trigger:
     `release_type` | `prerelease`
     `prerelease_version` | `0`, `1`, `2`, etc.
     `linux_amdgpu_families` | (ASan list from current supported set)
-    `ref` | `release/therock-...` (TheRock release branch, matching name)
+
+> [!NOTE]
+> Releases branches cut before [#161](https://github.com/ROCm/rockrel/pull/161)
+> landed require the input `ref` with `release/therock-...`
+> (TheRock release branch, matching name) as value.

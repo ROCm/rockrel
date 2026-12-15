@@ -63,14 +63,13 @@ Release branches are protected by different
 [GitHub branch protection rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets)
 than normal development branches.
 
-Pull requests to release branches require review by team members from both:
+Pull requests for standard release branches require review by team members from both:
 1. [ROCm@rocm-releases-rm](https://github.com/orgs/ROCm/teams/rocm-releases-rm) (Release Management)
 2. [ROCm@rocm-releases-devops](https://github.com/orgs/ROCm/teams/rocm-releases-devops) (DevOps)
 
 Status checks such as CI build and test jobs which are
 ["required checks"](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-status-checks-before-merging)
-on default branches are *not* enforced as required on release branches as we expect
-most changes to release branches to be either:
+on default branches are not strictly enforced as required on release branches for:
 1. Routine branch setup commits
 1. Clean cherry-pick commits which have been tested at multiple points already
 
@@ -92,7 +91,7 @@ carefully.
 >
 > Description | Repository (example) | Triggering event | Has required checks?
 > -- | -- | -- | --
-> Cherry-pick PR presubmit | rocm-systems | `pull_request` | No
+> Cherry-pick PR presubmit | rocm-systems | `pull_request` | Yes (No for BKC)
 > Cherry-pick PR postsubmit | rocm-systems | `push` (* not for BKC) | -
 > Triggered release | rockrel | `workflow_dispatch` | -
 
