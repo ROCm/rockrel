@@ -14,17 +14,17 @@ on:
     inputs:
       publish_stream:
         description: >-
-          Stream to publish to. "all" currently publishes to dev only, like
-          the scheduled run.
+          Stream to publish to. "all" publishes to dev, nightly, bkc, and rc,
+          like the scheduled run.
         type: choice
         options:
           - all
           - dev
-          # Streams are enabled one by one after dev is rolled out.
-          # - nightly
-          # - bkc
-          # - rc
-        default: all
+          - nightly
+          - bkc
+          - rc
+          # - stable-staging
+        default: dev
 
 permissions:
   contents: read
@@ -43,7 +43,7 @@ jobs:
       contents: read
       id-token: write
     env:
-      ALL_STREAMS: dev
+      ALL_STREAMS: dev nightly bkc rc
       PUBLISH_STREAM: ${{ inputs.publish_stream || 'all' }}
       SNAPSHOT_DIR: ${{ github.workspace }}/rocm-dependency-snapshot
       MIRROR_SCRIPT: build_tools/packaging/python/mirror_python_dependencies.py
@@ -79,7 +79,7 @@ jobs:
           aws_profile: mirror-dev
 
       - name: Configure AWS Credentials for nightly
-        if: ${{ contains(fromJSON('["nightly"]'), env.PUBLISH_STREAM) }}
+        if: ${{ contains(fromJSON('["nightly", "all"]'), env.PUBLISH_STREAM) }}
         uses: ./.github/actions/configure_aws_product_publication_credentials # zizmor: ignore[self-repository]
         with:
           release_type: nightly
@@ -87,7 +87,7 @@ jobs:
           aws_profile: mirror-nightly
 
       - name: Configure AWS Credentials for bkc
-        if: ${{ contains(fromJSON('["bkc"]'), env.PUBLISH_STREAM) }}
+        if: ${{ contains(fromJSON('["bkc", "all"]'), env.PUBLISH_STREAM) }}
         uses: ./.github/actions/configure_aws_product_publication_credentials # zizmor: ignore[self-repository]
         with:
           release_type: nightly-bkc
@@ -95,12 +95,20 @@ jobs:
           aws_profile: mirror-bkc
 
       - name: Configure AWS Credentials for rc
-        if: ${{ contains(fromJSON('["rc"]'), env.PUBLISH_STREAM) }}
+        if: ${{ contains(fromJSON('["rc", "all"]'), env.PUBLISH_STREAM) }}
         uses: ./.github/actions/configure_aws_product_publication_credentials # zizmor: ignore[self-repository]
         with:
           release_type: prerelease
           product: core
           aws_profile: mirror-rc
+
+      # - name: Configure AWS Credentials for stable-staging
+      #   if: ${{ contains(fromJSON('["stable-staging", "all"]'), env.PUBLISH_STREAM) }}
+      #   uses: ./.github/actions/configure_aws_product_publication_credentials # zizmor: ignore[self-repository]
+      #   with:
+      #     release_type: stable-staging
+      #     product: core
+      #     aws_profile: mirror-stable-staging
 
       - name: Publish dependency snapshot
         env:
