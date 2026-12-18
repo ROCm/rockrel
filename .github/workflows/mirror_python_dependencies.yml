@@ -14,14 +14,14 @@ on:
     inputs:
       publish_stream:
         description: >-
-          Stream to publish to. "all" currently publishes to dev only, like
-          the scheduled run.
+          Stream to publish to. "all" publishes to dev and nightly, like the
+          scheduled run.
         type: choice
         options:
           - all
           - dev
+          - nightly
           # Streams are enabled one by one after dev is rolled out.
-          # - nightly
           # - bkc
           # - rc
         default: all
@@ -43,7 +43,7 @@ jobs:
       contents: read
       id-token: write
     env:
-      ALL_STREAMS: dev
+      ALL_STREAMS: dev nightly
       PUBLISH_STREAM: ${{ inputs.publish_stream || 'all' }}
       SNAPSHOT_DIR: ${{ github.workspace }}/rocm-dependency-snapshot
       MIRROR_SCRIPT: build_tools/packaging/python/mirror_python_dependencies.py
@@ -79,7 +79,7 @@ jobs:
           aws_profile: mirror-dev
 
       - name: Configure AWS Credentials for nightly
-        if: ${{ contains(fromJSON('["nightly"]'), env.PUBLISH_STREAM) }}
+        if: ${{ contains(fromJSON('["nightly", "all"]'), env.PUBLISH_STREAM) }}
         uses: ./.github/actions/configure_aws_product_publication_credentials # zizmor: ignore[self-repository]
         with:
           release_type: nightly
