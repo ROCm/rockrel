@@ -93,6 +93,9 @@ jobs:
       ref: ${{ inputs.ref }}
       build_variant: ${{ inputs.build_variant }}
       quartz_tracking_id: ${{ inputs.quartz_tracking_id }}
+    permissions:
+      contents: read
+      id-token: write
 
   notify_quartz_completed:
     name: "Quartz - completed - test ROCm artifacts (rockrel)"
