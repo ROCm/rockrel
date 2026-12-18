@@ -24,7 +24,7 @@ on:
           - bkc
           - rc
           # - stable-staging
-        default: all
+        default: dev
 
 permissions:
   contents: read
